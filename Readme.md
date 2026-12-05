@@ -24,7 +24,7 @@ A minimal, pastel terminal UI built in Go with [Bubble Tea](https://github.com/c
 
 ### Option 1: Prebuilt Installer (Recommended)
 
-Download the installer for your OS from the [Releases](https://github.com/Upiottxat/goodnight/releases) page and run it:
+Download the installer for your OS from the [Releases](https://github.com/Upiottxat/Goodnight/releases) page and run it:
 
 | OS | Installer Binary | What it sets up |
 | :--- | :--- | :--- |
@@ -48,8 +48,8 @@ After installation, launch **Goodnight** from Start / Super / Spotlight or run `
 Requires **Go 1.21+**.
 
 ```bash
-git clone https://github.com/Upiottxat/goodnight.git
-cd goodnight
+git clone https://github.com/Upiottxat/Goodnight.git
+cd Goodnight
 go mod tidy
 go build -o goodnight .
 ```
