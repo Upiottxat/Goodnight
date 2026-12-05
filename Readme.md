@@ -1,27 +1,93 @@
-# 🌙 goodnight
+# 🌙 Goodnight
 
-A minimal, pastel terminal UI built in Go using [Bubble Tea](https://github.com/charmbracelet/bubbletea) and [Lip Gloss](https://github.com/charmbracelet/lipgloss) that displays a calming night-sky animation before gracefully powering off your machine.
+> *“Let the stars guide your dreams, and peace fill your heart.”*
+
+A minimal, pastel terminal UI built in Go with [Bubble Tea](https://github.com/charmbracelet/bubbletea) and [Lip Gloss](https://github.com/charmbracelet/lipgloss) that plays a calming night-sky animation before gracefully shutting down your computer.
 
 ---
 
 ## ✨ Features
 
-- **Borderless Night-Sky Canvas:** Floating crescent moon, twinkling star cycles, drifting clouds, and a pastel blush-to-lavender gradient title.
-- **Safe Countdown & Abort:** Configurable countdown timer with instant abort (`Esc`, `q`, or `Ctrl+C`) or immediate sleep (`Enter`).
-- **Dry-Run Mode:** Test the full TUI animation and countdown without shutting down your system (`--dry-run`).
-- **Cross-Platform Fallback Chain:** Automatically tries native shutdown commands in order until one succeeds:
-  - **Linux:** `systemctl poweroff` → `loginctl poweroff` → `shutdown -h now` → `sudo -n shutdown -h now`
+- **Pastel Night-Sky Canvas** — Crescent moon, twinkling stars, drifting clouds, pulsing heart, and a blush-to-lavender gradient title rendered centered in an alternate-screen TUI.
+- **Safe Countdown & Controls** — Configurable countdown timer (`10s` by default) with instant abort (`Esc`, `q`, `Ctrl+C`) or immediate power-off (`Enter`).
+- **Dry-Run Mode** — Preview the full animation and countdown safely without shutting down (`--dry-run`).
+- **Auto-Fullscreen on Windows** — Automatically toggles fullscreen (`F11`) on launch for an immersive bedtime screen.
+- **Cross-Platform Shutdown Fallback Chain** — Tries native shutdown commands in order until one succeeds:
   - **Windows:** `shutdown /s /t 0` → `shutdown /s /f /t 0`
-  - **macOS:** `osascript` → `sudo -n shutdown -h now`
+  - **Linux:** `systemctl poweroff` → `loginctl poweroff` → `shutdown -h now` → `sudo -n shutdown -h now`
+  - **macOS:** `osascript` (*System Events*) → `sudo -n shutdown -h now`
+- **One-Click Installer** — Bundled cross-platform installer that sets up the binary, `PATH`, and Start Menu / `.desktop` / Spotlight launcher with a custom moon icon.
 
 ---
 
 ## 🚀 Installation
 
-### Build from Source
+### Option 1: Prebuilt Installer (Recommended)
+
+Download the installer for your OS from the [Releases](https://github.com/Upiottxat/goodnight/releases) page and run it:
+
+| OS | Installer Binary | What it sets up |
+| :--- | :--- | :--- |
+| **Windows** | `goodnight-installer.exe` | `%LOCALAPPDATA%\Programs\Goodnight\`, User `PATH`, Start Menu shortcut + icon |
+| **Linux** | `goodnight-installer-linux` | `~/.local/bin/goodnight`, `.bashrc`/`.zshrc` `PATH`, `.desktop` app entry + icon |
+| **macOS** | `goodnight-installer-darwin` | `~/.local/bin/goodnight`, `~/Applications/Goodnight.app` Spotlight wrapper |
+
+On Linux/macOS, make the installer executable first:
 
 ```bash
-git clone [https://github.com/upiottxat/goodnight.git](https://github.com/upiottxat/goodnight.git)
+chmod +x goodnight-installer-linux
+./goodnight-installer-linux
+```
+
+After installation, launch **Goodnight** from Start / Super / Spotlight or run `goodnight` in your terminal.
+
+---
+
+### Option 2: Build from Source
+
+Requires **Go 1.21+**.
+
+```bash
+git clone https://github.com/Upiottxat/goodnight.git
 cd goodnight
 go mod tidy
 go build -o goodnight .
+```
+
+To also rebuild the icons and cross-platform installer assets:
+
+```bash
+go run tools/gen_icon.go
+GOOS=windows GOARCH=amd64 go build -o installer/assets/Goodnight.exe .
+GOOS=linux   GOARCH=amd64 go build -o installer/assets/goodnight-linux .
+GOOS=darwin  GOARCH=arm64 go build -o installer/assets/goodnight-darwin .
+go build -o goodnight-installer ./installer
+```
+
+---
+
+## 🎮 Usage
+
+```bash
+# Default 10-second countdown before shutdown
+goodnight
+
+# Custom countdown (e.g. 30 seconds)
+goodnight -t 30
+
+# Preview without shutting down
+goodnight --dry-run
+```
+
+### Controls
+
+| Key | Action |
+| :--- | :--- |
+| `Enter` | Shut down immediately |
+| `Esc` / `q` / `Ctrl+C` | Abort countdown & stay awake |
+
+---
+
+## 📄 License
+
+Open-source under the MIT License (or repository license). Sweet dreams! 🌙
