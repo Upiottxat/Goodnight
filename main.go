@@ -229,6 +229,8 @@ func main() {
 		dryRun:  *dry,
 	}
 
+	enterFullscreen()
+
 	p := tea.NewProgram(m, tea.WithAltScreen())
 	finalModel, err := p.Run()
 	if err != nil {
