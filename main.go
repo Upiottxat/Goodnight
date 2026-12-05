@@ -53,20 +53,48 @@ func triggerShutdown(dryRun bool) error {
 		return nil
 	}
 
-	var cmd *exec.Cmd
+	var candidates [][]string
 	switch runtime.GOOS {
 	case "windows":
-		// /s = shutdown, /t 0 = immediate (countdown already handled in TUI)
-		cmd = exec.Command("shutdown", "/s", "/t", "0")
+		candidates = [][]string{
+			{"shutdown", "/s", "/t", "0"},
+			{"shutdown", "/s", "/f", "/t", "0"},
+		}
 	case "linux":
-		// Works on Ubuntu/systemd without interactive prompt on desktop sessions
-		cmd = exec.Command("systemctl", "poweroff")
+		candidates = [][]string{
+			{"systemctl", "poweroff"},
+			{"loginctl", "poweroff"},
+			{"shutdown", "-h", "now"},
+			{"sudo", "-n", "shutdown", "-h", "now"},
+		}
 	case "darwin":
-		cmd = exec.Command("osascript", "-e", `tell app "System Events" to shut down`)
+		candidates = [][]string{
+			{"osascript", "-e", `tell app "System Events" to shut down`},
+			{"sudo", "-n", "shutdown", "-h", "now"},
+		}
 	default:
 		return fmt.Errorf("unsupported OS: %s", runtime.GOOS)
 	}
-	return cmd.Run()
+
+	var errs []string
+	for _, args := range candidates {
+		path, err := exec.LookPath(args[0])
+		if err != nil {
+			errs = append(errs, fmt.Sprintf("%s: not found", args[0]))
+			continue
+		}
+		if out, err := exec.Command(path, args[1:]...).CombinedOutput(); err != nil {
+			msg := strings.TrimSpace(string(out))
+			if msg == "" {
+				msg = err.Error()
+			}
+			errs = append(errs, fmt.Sprintf("%s: %s", strings.Join(args, " "), msg))
+			continue
+		}
+		return nil
+	}
+
+	return fmt.Errorf("all shutdown fallbacks failed:\n  - %s", strings.Join(errs, "\n  - "))
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -76,7 +104,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case tickMsg:
 		m.tick++
-		// 4 ticks = 1 second
 		if m.tick%4 == 0 && m.seconds > 0 {
 			m.seconds--
 		}
@@ -94,7 +121,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.cancelled = true
 			return m, tea.Quit
 		case "enter":
-			// Instant shutdown if you're ready right now
 			m.seconds = 0
 			m.triggered = true
 			m.err = triggerShutdown(m.dryRun)
@@ -216,7 +242,7 @@ func main() {
 		return
 	}
 	if res.err != nil {
-		fmt.Printf("Shutdown failed (%s): %v\n", runtime.GOOS, res.err)
+		fmt.Printf("Shutdown failed (%s):\n%v\n", runtime.GOOS, res.err)
 		os.Exit(1)
 	}
 	if res.dryRun {
