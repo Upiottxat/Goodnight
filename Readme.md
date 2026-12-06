@@ -41,7 +41,18 @@ chmod +x goodnight-installer-linux
 
 After installation, launch **Goodnight** from Start / Super / Spotlight or run `goodnight` in your terminal.
 
+Press Start and type Goodnight  and hit enter
 ---
+
+
+
+## Screenshot
+
+<img width="1917" height="1198" alt="image" src="https://github.com/user-attachments/assets/48a3f20f-74d0-4ebb-b988-300d7ac84a7a" />
+
+
+
+
 
 ### Option 2: Build from Source
 
